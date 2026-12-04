@@ -28,3 +28,6 @@ PLAN.md
 
 # private helper scripts (not pushed)
 private/
+
+# large-model poems: kept local until reviewed
+llm/out/

@@ -84,5 +84,6 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 - **Data versions** (`train.py --data`): `v1` (default) · `v2`: build with `python -m preprocess.v2` · `v3`: `python -m preprocess.prose`, then `python -m preprocess.v3`, train with `--poem-frac 0.5` · `v5`: the v3 prose, `--poem-frac 0.434` · `v6`: v1 poems + all the prose; `--poems N` trains on N poems (same mix of forms, smaller sets inside bigger ones), `--poem-frac 0.0` = prose only.
 - **Early stop:** `--patience K` stops when the val loss hasn't improved for K evals.
+- **Large-model test:** `llm/` writes poems with a pretrained base model (Qwen2.5-7B) using the same seeds and 藏头诗 (acrostic) heads as our models: a page of 4 little-known example poems (no titles), the heads forced one Chinese character at a time. `scripts/qwen_generate.sbatch`.
 - **Fine-tune:** `--init-from checkpoints/<run>/ckpt.pt --lr 1e-4 --lr-decay --warmup 200 --max-iters 5000`.
 - **Code:** `model.py` (the *Let's build GPT* model with nanoGPT refinements: all heads as one tensor, fused attention) · `train.py` · `tokenizer.py` (one character = one token; vocab 9,813) · `checker.py` (rhyme and tone rules) · `judge/` (LLM judging) · `notebooks/` (step-by-step walkthroughs of the tokenizer, model and training).
