@@ -104,6 +104,23 @@ class Sampler:
             ids.append(self.comma if i % 2 == 0 and not last_line else self.period)   # forced: ，or 。
         return self.tok.decode(ids[1:])
 
+    @torch.no_grad()
+    def continue_ids(self, first_half, n_lines, temperature=1.0, max_new_tokens=80):
+        """续写: start + a real poem's first half, then the model writes until it has finished n_lines more lines
+        (n_lines more ，/。) or hits max_new_tokens. "\\n" (poem over) is banned: a 律诗's first half is a whole
+        绝句, so models often ended right there. -> the new ids."""
+        ids = [self.start] + self.tok.encode(first_half)    # ValueError if a character is not in the vocabulary
+        k, ends = len(ids), 0
+        for _ in range(max_new_tokens):
+            ids.append(self.next_id(ids, temperature, banned=(self.newline,)))
+            ends += ids[-1] in (self.comma, self.period)
+            if ends == n_lines:
+                break
+        return ids[k:]
+
+    def continue_poem(self, first_half, n_lines, temperature=1.0, max_new_tokens=80):
+        return self.tok.decode(self.continue_ids(first_half, n_lines, temperature, max_new_tokens))
+
     def write_samples(self, path, n=10, temperature=1.0, max_new_tokens=100):
         samples = [self.poem(temperature, max_new_tokens) for _ in range(n)]
         Path(path).write_text("\n".join(samples) + "\n", encoding="utf-8")
